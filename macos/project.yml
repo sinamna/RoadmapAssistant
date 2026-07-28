@@ -1,0 +1,53 @@
+name: RoadmapAssistant
+options:
+  bundleIdPrefix: com.sina
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # Each developer signs with their own Apple team. build.sh fills this from
+    # the DEVELOPMENT_TEAM env var (or a gitignored macos/.dev-team file); left
+    # empty, Xcode auto-selects when you have a single team.
+    DEVELOPMENT_TEAM: ${DEVELOPMENT_TEAM}
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Strict concurrency isn't worth the churn for a two-view app.
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_HARDENED_RUNTIME: YES
+
+targets:
+  RoadmapAssistant:
+    type: application
+    platform: macOS
+    sources:
+      - path: RoadmapAssistant
+      - path: Shared
+    dependencies:
+      - target: RoadmapAssistantWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sina.roadmapassistant
+        INFOPLIST_FILE: RoadmapAssistant/Info.plist
+        CODE_SIGN_ENTITLEMENTS: RoadmapAssistant/RoadmapAssistant.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+
+  RoadmapAssistantWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: RoadmapAssistantWidget
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sina.roadmapassistant.widget
+        INFOPLIST_FILE: RoadmapAssistantWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: RoadmapAssistantWidget/RoadmapAssistantWidget.entitlements
+        ENABLE_APP_SANDBOX: YES
+        SKIP_INSTALL: YES

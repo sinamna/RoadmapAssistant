@@ -1,0 +1,14 @@
+node_modules/
+.next/
+data/
+*.log
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# macOS app
+macos/build/
+macos/RoadmapAssistant.xcodeproj/
+
+# Personal Apple team id (local only)
+macos/.dev-team

@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+@import '@xyflow/react/dist/style.css';
+
+@theme {
+  --color-ink: #0d1117;
+  --color-panel: #161b22;
+  --color-edge: #262d38;
+  --color-muted: #8b949e;
+  --color-core: #f7c948;
+  --color-optional: #7c8899;
+  --color-done: #3fb950;
+  --color-learning: #58a6ff;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: #e6edf3;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* Markdown study guides */
+.prose-guide {
+  line-height: 1.65;
+}
+.prose-guide h2 {
+  font-size: 0.95rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 1.5rem 0 0.5rem;
+}
+.prose-guide h3 {
+  font-size: 1rem;
+  font-weight: 620;
+  margin: 1.1rem 0 0.35rem;
+}
+.prose-guide p {
+  margin: 0.65rem 0;
+}
+.prose-guide ul,
+.prose-guide ol {
+  margin: 0.65rem 0;
+  padding-left: 1.25rem;
+}
+.prose-guide ul {
+  list-style: disc;
+}
+.prose-guide ol {
+  list-style: decimal;
+}
+.prose-guide li {
+  margin: 0.3rem 0;
+}
+.prose-guide code {
+  background: #21262d;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+.prose-guide pre {
+  background: #21262d;
+  padding: 0.85rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+.prose-guide pre code {
+  background: none;
+  padding: 0;
+}
+.prose-guide strong {
+  color: #fff;
+  font-weight: 620;
+}
+.prose-guide a {
+  color: var(--color-learning);
+  text-decoration: underline;
+}
+
+/* React Flow surface tuned to the dark theme */
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__edge-path {
+  stroke: #3d4655;
+}
+.react-flow__controls-button {
+  background: var(--color-panel);
+  border-color: var(--color-edge);
+  fill: #e6edf3;
+}
+.react-flow__controls-button:hover {
+  background: var(--color-edge);
+}
