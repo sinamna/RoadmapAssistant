@@ -169,53 +169,51 @@ private struct InlineText: View {
 
 // MARK: - Table
 
-private struct TableHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
+/// Renders a markdown table with a real SwiftUI `Grid`, which sizes itself to
+/// the full content — no nested horizontal ScrollView guessing its own height
+/// (the old approach measured before cells wrapped and clipped the last rows).
+/// Columns share the available width and cells wrap, so wide tables grow taller
+/// instead of overflowing or being cut off.
 private struct MarkdownTable: View {
     let headers: [String]
     let rows: [[String]]
-    @State private var height: CGFloat = 0
+
+    private var columns: Int { max(1, headers.count) }
 
     var body: some View {
-        // A horizontal ScrollView nested in the lesson's vertical ScrollView
-        // can't infer its own height and clips rows. Measure the content and pin
-        // the ScrollView to that height so every row shows.
-        ScrollView(.horizontal, showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 0) {
-                row(headers, header: true)
-                ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
-                    Divider()
-                    row(r, header: false, zebra: i % 2 == 1)
-                }
-            }
-            .background(.quaternary.opacity(0.12), in: .rect(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
-            .background(GeometryReader { g in
-                Color.clear.preference(key: TableHeightKey.self, value: g.size.height)
-            })
-        }
-        .frame(height: height > 0 ? height : nil)
-        .onPreferenceChange(TableHeightKey.self) { height = $0 }
-    }
-
-    private func row(_ cells: [String], header: Bool, zebra: Bool = false) -> some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
-                InlineText(cell, baseFont: header ? .callout.weight(.semibold) : .callout)
-                    .frame(minWidth: 90, maxWidth: 260, alignment: .leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 10).padding(.vertical, 7)
+        Grid(alignment: .topLeading, horizontalSpacing: 0, verticalSpacing: 0) {
+            GridRow { cells(headers, header: true, zebra: false) }
+            ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
+                Divider().gridCellColumns(columns)
+                GridRow { cells(normalized(r), header: false, zebra: i % 2 == 1) }
             }
         }
-        .background(rowBackground(header: header, zebra: zebra))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.quaternary.opacity(0.10), in: .rect(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
+        .clipShape(.rect(cornerRadius: 8))
+        // Take the grid's ideal (full) height; only the width is flexible.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func rowBackground(header: Bool, zebra: Bool) -> some ShapeStyle {
-        if header { return AnyShapeStyle(.quaternary.opacity(0.25)) }
-        return AnyShapeStyle(zebra ? AnyShapeStyle(.quaternary.opacity(0.08)) : AnyShapeStyle(.clear))
+    /// Pad or trim a data row to the header's column count so the grid stays rectangular.
+    private func normalized(_ r: [String]) -> [String] {
+        if r.count == columns { return r }
+        if r.count < columns { return r + Array(repeating: "", count: columns - r.count) }
+        return Array(r.prefix(columns))
+    }
+
+    @ViewBuilder
+    private func cells(_ cells: [String], header: Bool, zebra: Bool) -> some View {
+        ForEach(Array(cells.enumerated()), id: \.offset) { _, cell in
+            InlineText(cell, baseFont: header ? .callout.weight(.semibold) : .callout)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 11).padding(.vertical, 7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(header ? AnyShapeStyle(.quaternary.opacity(0.22))
+                            : zebra ? AnyShapeStyle(.quaternary.opacity(0.07))
+                            : AnyShapeStyle(.clear))
+        }
     }
 }
 
