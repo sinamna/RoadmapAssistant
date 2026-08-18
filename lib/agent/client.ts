@@ -382,13 +382,15 @@ async function openaiDispatcher(): Promise<unknown> {
     proxyUrl = bridge.url;
   }
   try {
-    // A variable specifier keeps the bundler/TS from resolving undici at build
-    // time; it's present at runtime as a dependency of Next's server.
-    const specifier = 'undici';
-    const mod = (await import(specifier)) as { ProxyAgent: new (url: string) => unknown };
-    return new mod.ProxyAgent(proxyUrl);
-  } catch {
-    return undefined; // undici unavailable — fall back to a direct connection
+    // Imported lazily so the dispatcher is only pulled in when a proxy is
+    // actually configured; undici is a direct dependency (see next.config.ts,
+    // which keeps it external to the server bundle).
+    const { ProxyAgent } = await import('undici');
+    return new ProxyAgent(proxyUrl);
+  } catch (err) {
+    // A proxy was asked for, so failing open would silently send traffic direct.
+    const message = err instanceof Error ? err.message : String(err);
+    throw new AgentError(`OpenAI: proxy dispatcher unavailable (${message}); refusing to send traffic direct.`, 'unknown');
   }
 }
 
